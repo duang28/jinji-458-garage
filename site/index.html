@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23051828'/%3E%3Cpath d='M3 24 8 8h6l5 9 3-9h7l-5 16h-6l-6-9-3 9Z' fill='%2354ffdc'/%3E%3C/svg%3E">
 <link rel="preload" href="cover30.webp" as="image" fetchpriority="high">
-<link rel="preload" href="garage31.js?v=44" as="script">
+<link rel="preload" href="garage31.js?v=458a" as="script">
 <link rel="preload" href="italia30.glb" as="fetch" crossorigin>
 <link rel="preload" href="lakeside-30.webp" as="image">
 <link rel="preload" href="eastbank-30.webp" as="image">
@@ -189,7 +189,18 @@ nav button[data-car]::after{content:"";position:absolute;bottom:5px;left:38%;wid
 </style><link rel="stylesheet" href="race.css?v=43"><link rel="stylesheet" href="lobby.css?v=41"><link rel="stylesheet" href="tuning.css?v=41">
 <link rel="stylesheet" href="interaction.css?v=43">
 <link rel="stylesheet" href="circuit.css?v=44">
-<script type="module" src="tuning.js?v=44"></script></head>
+<script type="module" src="tuning.js?v=44"></script><style>
+#finish458{position:absolute;top:16px;left:50%;transform:translateX(-50%) skew(-19deg);z-index:5;display:flex;background:#071628d9;border-radius:4px}
+#finish458[hidden],.stage:not([data-ready=true]) #finish458,.drifting #finish458{display:none}
+#finish458 button{--glow:#40fff3;width:149px;height:41px;border:1px solid var(--glow);background:transparent;color:#f6faff;font-size:15px;font-weight:800;border-radius:4px}
+#finish458 button+button{--glow:#d471ff;margin-left:-1px}
+#finish458 button[aria-pressed=true]{background:linear-gradient(0deg,color-mix(in srgb,var(--glow) 45%,transparent),transparent);box-shadow:0 0 15px color-mix(in srgb,var(--glow) 47%,transparent),inset 0 -2px var(--glow);text-shadow:0 0 9px var(--glow)}
+@container(max-width:815px){#finish458{top:74px}#finish458 button{width:114px;font-size:12px;height:34px}}
+@container(max-width:540px){#finish458{top:65px}#finish458 button{width:100px;height:32px;font-size:11px;padding:0}}
+@media(max-height:600px) and (orientation:landscape){#finish458{top:9px;left:47%}#finish458 button{width:99px;height:32px;font-size:11px;padding:0}}
+@media(max-height:600px) and (orientation:landscape) and (max-width:670px){#finish458{top:48px;left:45%}}
+</style>
+</head>
 <body>
 <header><div><p class="placename">金鸡湖 · 夜间展厅</p><h1>Ferrari <span>458</span> Italia</h1></div><div id="status" class="status" role="status" aria-busy="true">载入 3D</div></header>
 <main class="layout"><div class="brand">NEON DRIVE</div>
@@ -206,11 +217,11 @@ nav button[data-car]::after{content:"";position:absolute;bottom:5px;left:38%;wid
       </div>
       <div class="markers" aria-hidden="true"><i></i><i></i><i></i></div>
     </div>
-    <div class="stage-tools">
+    <div id="finish458" role="group" aria-label="458 外观风格"><button aria-pressed="true">经典 CLASSIC</button><button aria-pressed="false">写实 REALISTIC</button></div><div class="stage-tools">
       <button id="zoom-out" data-control disabled aria-label="缩小" title="缩小">−</button>
       <button id="zoom-in" data-control disabled aria-label="放大" title="放大">+</button>
     </div>
-    <div class="stage-caption"><span id="hint">点击车门或车灯 · 拖动旋转</span><button id="enter" class="primary" disabled>进入 3D</button><button id="view-next" data-control disabled>摩天轮与飞翔 →</button></div>
+    <div class="stage-caption"><span id="hint">点击前后盖、车门或车灯 · 拖动旋转</span><button id="enter" class="primary" disabled>进入 3D</button><button id="view-next" data-control disabled>摩天轮与飞翔 →</button></div>
   </section>
   <section class="panel" aria-labelledby="panel-title">
     <button id="shut" aria-label="关闭面板">×</button><h2 id="panel-title">车辆拆解</h2>
@@ -315,7 +326,8 @@ nav button[data-car]::after{content:"";position:absolute;bottom:5px;left:38%;wid
 <footer>车模 <a href="https://sketchfab.com/3d-models/2013-ferrari-458-italia-168d1668d7084df982258a1fd01b5034">OUTPISTON · 2013 Ferrari 458 Italia</a> · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a> · 网页调整了方向、尺寸与材质。面板、底架、制动、悬架与动力总成为风格化示意。金鸡湖环景根据洲际酒店实拍与周边地标艺术还原。维多利亚港为手绘环景，白玉兰观景台与周边天际线为艺术重构。<br>声浪 <a href="https://commons.wikimedia.org/wiki/File:Ferrari_458_Italia.ogg">Ferrari 458 Italia · Edvvc / Ed Pond</a> · 2010 古德伍德速度节起步实录 · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a> · 已转码、调节音量并加入淡入淡出。<br><a href="https://sketchfab.com/models/8f8ef613e39746668b4f0268a3176dde">SF90 Spider 预览 / Ddiaz Design</a> · 车模改编 · <a href="https://sketchfab.com/models/2c80c667232544649328cf3589921bcd">SF90 XX Stradale / Ddiaz Design</a>（敞篷改装） · <a href="https://sketchfab.com/models/2071701c66d044f988ea610838fd690a">YEEZY HURACAN / Hammad</a> · <a href="https://sketchfab.com/models/285af8e962924feca3d1dc61550aa716">Lamborghini Urus / jakob.kush367</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · 调整尺寸、车漆和材质。<br>声浪素材 · <a href="https://commons.wikimedia.org/wiki/File:Ferrari_SF90_-_engine_and_exhaust_sound_%28YouTube_hxXRbb6VFZw%29.opus">SF90 / Hungarian Supercar Spotters</a> · <a href="https://commons.wikimedia.org/wiki/File:Lamborghini_Urus_-_engine_and_exhaust_sound_%28YouTube_VohRqzrnZ2U%29.opus">URUS / Hungarian Supercar Spotters</a> · <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a> · 节选、均衡及混入合成胎噪。458 漂移混音沿用 CC BY-SA 3.0。车门、内饰和灯光为风格化改编。<br>Huracán EVO Spyder · <a href="https://freesound.org/people/JaimeLopes/sounds/564375/">Lamborghini Sounds / JaimeLopes</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · 启动与行驶实录剪辑、均衡及音量调整，漂移版本混入合成胎噪。<br>RX-7 FD · <a href="https://sketchfab.com/3d-models/mazda-rx-7-9b06522c4bf84ee0908f4482ee4a506e">Mazda RX 7 / hidan1199</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · 车漆、座舱和车门改编。<a href="https://commons.wikimedia.org/wiki/File:Mazda_RX-7_-_engine_and_exhaust_sound_(YouTube_4z0y1H2REvE).opus">RX-7 声浪 / Taz Ringer</a> · <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a> · 节选、调音及胎噪混音。</footer>
 
 
-<script src="lobby.js?v=44"></script><script defer src="garage31.js?v=44"></script>
+<script src="lobby.js?v=44"></script><script defer src="garage31.js?v=458a"></script>
 <script defer src="interaction.js?v=43"></script>
 </body>
 </html>
+
