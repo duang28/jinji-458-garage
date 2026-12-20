@@ -8,11 +8,11 @@ export async function loadCanopy(Texture,anisotropy){
  trees.anisotropy=Math.min(anisotropy,4)
  return trees
 }
-export function plantAvenue({L,sample,drift,phone,wind,trackGroup,geo,mesh,shader,trees,Attr,clear}){
+export function plantAvenue({edgeBlur,real458,L,sample,drift,phone,wind,trackGroup,geo,mesh,shader,trees,Attr,clear}){
  let seed=67
  const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
  const leaves=new shader({
-   uniforms:{trees:{value:trees},wind},side:2,alphaToCoverage:true,
+   uniforms:{edgeBlur,real458,trees:{value:trees},wind},side:2,alphaToCoverage:true,
    vertexShader:`
    uniform float wind;
    attribute vec3 tint;
@@ -32,15 +32,24 @@ export function plantAvenue({L,sample,drift,phone,wind,trackGroup,geo,mesh,shade
      gl_Position=projectionMatrix*eye;
    }`,
    fragmentShader:`
-   uniform sampler2D trees;
+   uniform sampler2D trees;uniform float edgeBlur,real458;
    varying vec3 light;
    varying vec2 st;
    varying float depth;
    void main(){
      vec4 leaf=texture2D(trees,st);
+     float blur=edgeBlur*(1.-smoothstep(8.,52.,depth));
+     vec2 stepUV=dFdx(st)*min(10.,blur*12.);
+     float lo=st.x<.55?.002:.555, hi=st.x<.55?.546:.998;
+     if(blur>.001){
+       vec2 a=clamp(st-stepUV,vec2(lo,.002),vec2(hi,.998));
+       vec2 b=clamp(st+stepUV,vec2(lo,.002),vec2(hi,.998));
+       leaf=.42*leaf+.29*(texture2D(trees,a)+texture2D(trees,b));
+     }
      float opacity=smoothstep(.22,.66,leaf.a);
      if(opacity<.03)discard;
      vec3 shade=leaf.rgb*light+vec3(.012,.032,.059);
+     shade+=real458*light*leaf.rgb*vec3(.42,.29,.12);
      float haze=smoothstep(28.,202.,depth);
      gl_FragColor=vec4(mix(shade,vec3(.156,.214,.259),haze),opacity*(1.-smoothstep(195.,325.,depth)));
    }`
@@ -93,6 +102,7 @@ export function plantAvenue({L,sample,drift,phone,wind,trackGroup,geo,mesh,shade
 export const lampHalo={
  transparent:true,blending:2,depthWrite:false,
  vertexShader:`
+ uniform float edgeBlur;
  varying vec2 screen;
  varying float kind,falloff;
  void main(){
@@ -100,7 +110,8 @@ export const lampHalo={
    vec4 eye=modelViewMatrix*vec4(position,1.);
    screen=uv*2.-1.;
    falloff=1.-smoothstep(36.,168.,-eye.z);
-   eye.xy+=screen*mix(vec2(.57,.38),vec2(2.33,1.93),kind);
+   float trail=edgeBlur*(1.-smoothstep(6.,48.,-eye.z));
+   eye.xy+=screen*vec2(1.+1.75*trail,1.)*mix(vec2(.57,.38),vec2(2.33,1.93),kind);
    eye.z+=.19;
    gl_Position=projectionMatrix*eye;
  }`,
@@ -115,3 +126,4 @@ export const lampHalo={
    gl_FragColor=vec4(hue+hot*.67,glow*falloff*(1.-smoothstep(.76,1.,r)));
  }`
 }
+
