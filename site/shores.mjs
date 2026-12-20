@@ -32,7 +32,7 @@ export const panorama={
  }`,
  fragmentShader:`
  uniform sampler2D lake,marina,grain;
- uniform float cruise,purple,bearing,wind;
+ uniform float real458,cruise,purple,bearing,wind;
  varying vec3 ray;
  vec3 shore(float section,float offset,float height){
    float idx=mod(section,4.);
@@ -85,6 +85,7 @@ export const panorama={
      col+=vec3(.038,.071,.093)*pow(max(0.,wave+.49),6.)*reach;
    }
    col*=mix(vec3(1.),vec3(1.17,1.02,.94),cruise)*mix(vec3(1.),vec3(1.20,.83,1.24),purple);
+   col+=real458*(col*vec3(.05,.11,.24)+max(col-.14,0.)*vec3(.56,.38,.22));
    gl_FragColor=vec4(col,1.);
    #include <colorspace_fragment>
  }`
@@ -105,7 +106,7 @@ export const pavement={
  varying vec2 v;
  varying float dep,curve;
  uniform sampler2D grain;
- uniform float drift,cruise,span,lane,pace,spacing;
+ uniform float real458,drift,cruise,span,lane,pace,spacing;
  uniform vec3 cover;
  float band(float width,float edge,float s){
    return 1.-smoothstep(width-edge,width+edge,abs(s));
@@ -166,6 +167,10 @@ export const pavement={
    }
    c+=pace*vec3(.064,.094,.12)*puddle*smoothstep(3.,7.,r)*(1.-smoothstep(5.,27.,dep));
    c*=1.-.26*smoothstep(7.47,7.98,r);
+   if(real458>.5){
+    c=c*vec3(.76,.84,.97)+spread*(.16+puddle)*(.28*lobe*vec3(1.,.62,.22)+.52*shine(cool*1.6)*neon);
+   }
    gl_FragColor=vec4(mix(c,vec3(.21,.275,.34),smoothstep(46.,228.,dep)),1.);
  }`
 }
+
