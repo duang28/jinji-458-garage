@@ -6,8 +6,8 @@ import {RaceAudio} from './race-audio.js?v=44'
 import {Drivetrain, isTuned} from './drivetrain.mjs?v=44'
 import {readTune} from './tuning.js?v=44'
 import {course, courseMap, STRAIGHT} from './course.mjs?v=44'
-import {detailTexture, panorama, pavement} from './shores.mjs?v=44'
-import {loadCanopy, plantAvenue, lampHalo} from './avenue.mjs?v=44'
+import {detailTexture, panorama, pavement} from './shores.mjs?v=458a'
+import {loadCanopy, plantAvenue, lampHalo} from './avenue.mjs?v=458a'
 import {districts, districtBuilder, finishStructures} from './landmarks.mjs?v=44'
 import {RaceClock, recordKey, lapCount, formatTime as fmt, formatGap, validTrace} from './session.mjs?v=44'
 import {ChallengeRun, gateLabel, raceGrade, bypass} from './challenges.mjs?v=44'
@@ -15,7 +15,7 @@ import {buildChallenges} from './course-props.mjs?v=44'
 import {buildGuide,guideModes} from './guide.mjs?v=44'
 
 const tau=Math.PI*2,clamp=(a,l,h)=>Math.max(l,Math.min(h,a))
-export async function createRace({s,car,waterfront,eastbank,shadow,phone,budget,scene,cam,group,mesh,plane,material,shader,texture,light,hemi,vec,exit}){
+export async function createRace({real458,s,car,waterfront,eastbank,shadow,phone,budget,scene,cam,group,mesh,plane,material,shader,texture,light,hemi,vec,exit}){
  const anisotropy=s.capabilities.getMaxAnisotropy()
  const trees=await loadCanopy(texture,anisotropy)
  const $=id=>document.getElementById(id),root=$('race'),hud=$('hud'),overlay=$('overlay'),world=new scene(),camera=new cam(53,1,.08,350)
@@ -79,9 +79,9 @@ export async function createRace({s,car,waterfront,eastbank,shadow,phone,budget,
  }
  const quad=(w,h,m)=>new mesh(new plane(w,h),m)
  const grain={value:detailTexture(texture,anisotropy)}
- const wind={value:0},bearing={value:0}
+ const edgeBlur={value:0},wind={value:0},bearing={value:0}
  const sky=quad(2,2,new shader({depthWrite:false,depthTest:false,
-  uniforms:{lake:{value:waterfront},marina:{value:eastbank},purple:accent,cruise,bearing,wind,grain},
+  uniforms:{real458,lake:{value:waterfront},marina:{value:eastbank},purple:accent,cruise,bearing,wind,grain},
   ...panorama}))
  sky.frustumCulled=false;sky.renderOrder=-100;world.add(sky)
  const Attr=sky.geometry.attributes.position.constructor
@@ -101,12 +101,12 @@ export async function createRace({s,car,waterfront,eastbank,shadow,phone,budget,
  const geometry=geo(pos,uv,idx)
  geometry.setAttribute('corner',new Attr(new Float32Array(corners),1))
  road=new mesh(geometry,new shader({side:2,
-  uniforms:{drift:accent,cruise,grain,span:{value:L/4},spacing:{value:interval*L/N},pace:{value:0},lane:{value:0},
+  uniforms:{real458,drift:accent,cruise,grain,span:{value:L/4},spacing:{value:interval*L/N},pace:{value:0},lane:{value:0},
     cover:{value:vec(...district.tunnel,+(route.key==='port'))}},
   ...pavement}))
  trackGroup.add(road)
  // Batch lamp flares and railings by distance so far sections are culled.
- const block=48,halos=new shader(lampHalo)
+ const block=48,halos=new shader({...lampHalo,uniforms:{edgeBlur}})
  let promenade
  for(let start=0;start<N;start+=block){
   const vertices=[],colors=[],indices=[],phases=[]
@@ -193,7 +193,7 @@ export async function createRace({s,car,waterfront,eastbank,shadow,phone,budget,
   trackGroup.add(new mesh(g,promenade))
   if(lamps.length)trackGroup.add(new mesh(geo(lamps,corners,quads),halos))
  }
- plantAvenue({L,sample,drift,phone,wind,trackGroup,geo,mesh,shader,trees,Attr,clear:district.open})
+ plantAvenue({edgeBlur,real458,L,sample,drift,phone,wind,trackGroup,geo,mesh,shader,trees,Attr,clear:district.open})
  function gate(d,name){
   const a=sample(d),base=new group();base.position.set(a.x,0,a.z);base.rotation.y=-a.h;trackGroup.add(base)
   const board=document.createElement('canvas');board.width=1024;board.height=512;const b=board.getContext('2d')
@@ -727,6 +727,8 @@ export async function createRace({s,car,waterfront,eastbank,shadow,phone,budget,
   camera.lookAt(aim.x,aim.y,aim.z)
   camera.rotateZ(.023*shake-(motion.matches?0:.018*lean))
   wind.value=motion.matches?0:elapsed
+  const speedFade=clamp((vel*3.6-40)/140,0,1)
+  edgeBlur.value=motion.matches||driverId!==0?0:speedFade*speedFade*(3-2*speedFade)*(phone?.7:1)
   bearing.value=-p[0].h+(route.key==='port'?-2.15:free?Math.PI*.5-.58:drifting?Math.PI-.11:-.29)+.18*Math.sin(dist*tau/L)
   road.material.uniforms.lane.value=x
   effects(a,-racerc.rotation.y)
@@ -787,3 +789,4 @@ export async function createRace({s,car,waterfront,eastbank,shadow,phone,budget,
  }
  return {start,frame}
 }
+
