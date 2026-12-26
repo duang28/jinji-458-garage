@@ -71,7 +71,7 @@ function bodyOverlaps(snap, L) {
 for (const key of ['lake', 'port']) {
   const L = key === 'lake' ? 8000 : 4200
 
-  for (const level of ['casual','expert']) test(key + ': ' + level + ' clears three laps in traffic', () => {
+  for (const level of ['casual','expert','master','legend']) test(key + ': ' + level + ' clears three laps in traffic', () => {
     const {frames, rail, barrier, snap} = race(key, 3, 660, level)
     assert.equal(rail, 0)
     assert.equal(barrier, 0)
@@ -124,9 +124,10 @@ test('grid: player on pole, three rivals staggered behind it on both sides', () 
   assert.deepEqual(snap.map(c => c.carId), [0, 0, 0])
   assert.deepEqual(snap.map(c => c.pace), [0.94, 0.97, 1])
   const KEYS = ['id', 'carId', 'name', 'd', 'x', 'vel', 'dx', 'steer', 'slip', 'angle', 'lap',
-    'completed', 'finished', 'finishTime', 'progress', 'position', 'pace', 'braking']
+    'completed', 'finished', 'finishTime', 'progress', 'position', 'pace', 'braking', 'boosting']
   for (const c of snap) {
     assert.deepEqual(Object.keys(c), KEYS)
+    assert.equal(c.boosting, false)
     assert.ok(c.d < 0, 'behind the start line')
     assert.ok(c.progress < 0, 'negative progress before the line')
     assert.ok(Math.abs(c.progress - c.d) < 1e-9)
