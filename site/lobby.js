@@ -9,6 +9,32 @@ const dots=regular.map((_,i)=>{
  const b=document.createElement('button');b.dataset.paint=i;b.setAttribute('aria-pressed',String(!i));$('colors').append(b);return b
 })
 const start=$('challenge'),tip=document.createElement('div')
+// Pointer and keyboard activation both produce native click events. Keep
+// repeated zoom/scene steps responsive and suppress accidental double toggles.
+const garage=document.querySelector('main.layout')
+const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+const pulses=new WeakMap()
+const toggles='#parts,#info,#challenge,#cabin,#engine,#drift,[data-car],#real458,#classic458,#front458,#rear458'
+let lastToggle,lastClick=0
+garage.addEventListener('keydown',e=>{
+ if(e.repeat&&(e.key==='Enter'||e.key===' ')&&e.target.closest(toggles))e.preventDefault()
+})
+garage.addEventListener('click',e=>{
+ const b=e.target.closest('button:enabled:not(#lamps)')
+ if(!b)return
+ const now=e.timeStamp
+ if(b===lastToggle&&(e.detail>1||now-lastClick<210)){
+  e.preventDefault();e.stopImmediatePropagation();return
+ }
+ lastToggle=b.matches(toggles)?b:null
+ lastClick=now
+ pulses.get(b)?.cancel()
+ const pulse=b.animate(reduced.matches
+  ?[{filter:'brightness(1.4)'},{filter:'brightness(1)'}]
+  :[{scale:'.95',filter:'brightness(1.5)'},{scale:'1.025',filter:'brightness(1.18)'},{scale:'1',filter:'brightness(1)'}],
+  {duration:reduced.matches?120:235,easing:'ease-out'})
+ pulses.set(b,pulse)
+},true)
 tip.id='driveTip';tip.hidden=true;tip.setAttribute('role','tooltip')
 tip.textContent='该车型暂未开放驾驶，请选择 458、小牛或 RX-7'
 body.append(tip)
@@ -130,7 +156,7 @@ new MutationObserver(()=>{if(!$('study').hidden)inspect(true)}).observe($('study
   routeButtons.forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.route===route)))
   document.querySelector('#courseTitle').textContent=title+' / '+(free?'自由驾驶':drift?'90 SEC':laps+' 圈')
   const distance=((free||drift?1:laps)*L/1000).toFixed(drift?2:1)
-  const rule=free?'不限圈数':drift?'连续漂移得分':'每圈 3 个检查点'
+  const rule=free?'不限圈数':drift?'连续漂移得分':mode==='race'?'四车竞速':'每圈 3 个检查点'
   document.querySelector('#rule').textContent=distance+' km　·　'+rule
   routeHint()
   const {points}=courseMap(drift,800,670,72,route)
@@ -151,6 +177,18 @@ new MutationObserver(()=>{if(!$('study').hidden)inspect(true)}).observe($('study
   preview(mode)
  }
  const picks=menu.querySelectorAll('[data-driver]')
+ const levels=[...menu.querySelectorAll('[data-pace]')]
+ function setPace(value){
+  menu.dataset.difficulty=value
+  for(const b of levels)b.setAttribute('aria-pressed',String(b.dataset.pace===value))
+ }
+ const preference=saved('difficulty')
+ setPace(levels.some(b=>b.dataset.pace===preference)?preference:'standard')
+ for(const b of levels)b.onclick=()=>{
+  if(menu.classList.contains('entering')||menu.dataset.difficulty===b.dataset.pace)return
+  setPace(b.dataset.pace)
+  save('difficulty',b.dataset.pace)
+ }
  function driver(id){
   menu.dataset.driver=id
   picks.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.driver===id)))
@@ -158,13 +196,19 @@ new MutationObserver(()=>{if(!$('study').hidden)inspect(true)}).observe($('study
  menu.addEventListener('cancel',e=>{if(menu.classList.contains('entering'))e.preventDefault()})
  const start=document.querySelector('#challenge')
  start.addEventListener('click',()=>{
-  if(start.getAttribute('aria-disabled')!=='true')driver(document.querySelector('[data-car][aria-pressed=true]').dataset.car)
- })
+  if(start.disabled||start.getAttribute('aria-disabled')==='true'||menu.open)return
+  driver(document.querySelector('[data-car][aria-pressed=true]').dataset.car)
+  select('race')
+ },{capture:true}) // Set the driver before reduced motion opens the modal synchronously.
  picks.forEach(b=>b.onclick=()=>{if(!menu.classList.contains('entering')){driver(b.dataset.driver);chime([587,880])}})
- select('time')
+ select('race')
+ menu.querySelector('[data-mode=race]').addEventListener('keydown',e=>{
+  if(e.repeat&&(e.key==='Enter'||e.key===' '))e.preventDefault()
+ })
  options.forEach(b=>b.onclick=()=>{
   if(b.disabled||menu.classList.contains('entering'))return
-  select(b.dataset.mode);chime(b.dataset.mode==='time'?[660,990]:[523,784])
+  const mode=b.dataset.mode==='race'&&menu.dataset.choice==='race'?'time':b.dataset.mode
+  select(mode);chime(mode==='time'?[660,990]:[523,784])
  })
  document.querySelector('#goRace').addEventListener('click',()=>chime([440,660,880]))
 })()
